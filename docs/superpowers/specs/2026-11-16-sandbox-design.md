@@ -2,7 +2,9 @@
 
 **Status:** proposed, not approved. Nothing gets built until the owner approves this page.
 **Date:** 2026-11-16
-**Goal:** a page on the Shelf site where the owner can pick one of the 80 faces, set the
+> Checked against the tree at commit `b5b6f45` (repo now `shelf`, 100 index rows, 92 specimen files, PTX = numbers + pangram).
+
+**Goal:** a page on the Shelf site where the owner can pick one of the 100 faces in the index (92 of them carry a file), set the
 specimen, choose a real cut and a motion, watch the actual index card behave, and copy the
 result out — so a direction can be shown by making it, not by asking for it.
 
@@ -11,7 +13,7 @@ result out — so a direction can be shown by making it, not by asking for it.
 Every round of feedback so far has been a still image (screenshots, annotated screenshots),
 and stills cannot say what moves. Play — the phone app that did design-and-motion in one
 place — was wound down after Apple acquired its team, so nothing off the shelf fills the
-gap. What Shelf already owns is the hard part: 80 real faces, their real cut names, the card
+gap. What Shelf already owns is the hard part: 100 faces and their real cut names, the card
 CSS, and a specimen that fits itself to the width. A sandbox is the smallest page that turns
 those into something the owner can drive.
 
@@ -46,7 +48,7 @@ those into something the owner can drive.
 - Phone first: 390px, thumb-reachable controls at the bottom, nothing scrolls sideways at
   320px.
 - Flat: hairlines, no pills, no filled chips, controls act in place.
-- The 80 woff2 files stay the only type assets; no new family is fetched.
+- The 92 woff2 files stay the only type assets; no new family is fetched.
 - The repo stays dependency-free; every check runs as `node <script>.mjs`.
 
 ## Approaches considered
@@ -55,7 +57,7 @@ those into something the owner can drive.
 |---|---|---|---|
 | **A. Knob sandbox** | Five flat controls over the real card; copy-the-HTML at the end | ~20 KB of JS, no dependency, no iframe | **Chosen.** Reuses code already proven at 390 and cannot drift from the card if checked |
 | **B. Lite code sandbox** | A above plus a CSS textarea and a console bridge | +8 KB, plus the phone keyboard and smart-quote problem (iOS turns `'` into `’` and the code stops parsing) | Deferred: v2 behind a toggle on the same page |
-| **C. Embed LiveCodes** | Free, open-source, client-side playground from a CDN | ~0 KB of ours | Rejected: it is a whole app inside a phone screen, it knows nothing about the 80 faces, and it teaches code rather than showing type |
+| **C. Embed LiveCodes** | Free, open-source, client-side playground from a CDN | ~0 KB of ours | Rejected: it is a whole app inside a phone screen, it knows nothing about the index faces, and it teaches code rather than showing type |
 
 ## The design (v1)
 
@@ -89,12 +91,12 @@ the fitted specimen and the chosen motion, downloaded as `<face>-card.html`. Dro
 
 | Piece | Source | How |
 |---|---|---|
-| 80 faces and their families | `d.html` `@font-face` block, `fonts/*.woff2` | Same rules, same files, no new requests |
-| Real cut names | `mockups/faces.json` (generated from `fvar`) | Regenerated for all 80 faces by the existing fontTools script, shipped as data |
+| 92 faces with files, and their families | `d.html` `@font-face` block, `fonts/*.woff2` | Same rules, same files, no new requests |
+| Real cut names | `mockups/faces.json` (generated from `fvar`) | Regenerated for all 92 faces with a file by the existing fontTools script, shipped as data |
 | Fit-to-width specimen | `fitOneType()` / 0.93 factor / 74px cap | Copied logic, same constants |
 | Card look | `.faces .fc`, `.faces .fc .word`, `.faces .fnote` | Verbatim, and gated against drift |
 | Lane behaviour | `mockups/two-lane.html` (snap, nearest-centre, rAF lock) | The drag and centring code |
-| Specimen string | `var PTX` in `d.html` | Read by the audit, so the two cannot fork |
+| Specimen string | `var PTX` in `d.html` (`0123456789 - the quick brown fox…`) | Read by the audit, so the two cannot fork |
 | Publishing | GitHub Pages | Another URL, no server |
 
 ## Size budget
@@ -104,7 +106,7 @@ Measured today: `d.html` 93.0 KB raw / 26.4 KB gzip; `mockups/two-lane.html` 9.4
 and the cut data to roughly that same shape.
 
 - `sandbox.html`: **≤ 45 KB raw and ≤ 14 KB gzip**, printed by the audit like `d.html`'s line.
-- Cut data: **≤ 24 KB raw / 3 KB gzip** once generated for all 80 faces.
+- Cut data: **≤ 24 KB raw / 3 KB gzip** once generated for all 92 faces with a file.
 - `d.html`: **0 bytes changed**. The shelf's download must not grow for a tool most visitors
   will never open.
 
