@@ -1,0 +1,146 @@
+/* ============================================================
+   Mossassco design system - tokens v1.0
+   Source of truth for colour, type, space, layout and motion.
+   Everything in the product should read from these variables.
+   Never write a raw hex, px size or duration outside this file.
+   ============================================================ */
+
+:root {
+  /* ---- colour: raw scale ---------------------------------- */
+  --ink-900: #070709;   /* page ground */
+  --ink-800: #0c0c0f;   /* raised surface, cards */
+  --ink-700: #131317;   /* inputs, wells */
+  --ink-600: #1a1a1f;   /* hover on dark surfaces */
+
+  --bone-100: #e9e3d4;  /* primary text, 15.7:1 on ink-900 */
+  --bone-300: #c9c3b4;  /* secondary text, 11.5:1 */
+  --bone-500: #a8a294;  /* labels and captions, 7.9:1 */
+  --bone-700: #6f6b60;  /* rules, disabled, decoration only, 3.8:1 */
+
+  --oxide-300: #e9764a; /* accent hover, 6.9:1 */
+  --oxide-500: #cf5222; /* the one accent, 4.7:1 */
+  --oxide-700: #a83f19; /* accent pressed; text only at 18px+ */
+
+  /* ---- colour: rules and lines ---------------------------- */
+  --line-1: rgba(233, 227, 212, 0.13); /* default hairline */
+  --line-2: rgba(233, 227, 212, 0.24); /* dividers on press */
+  --line-3: rgba(233, 227, 212, 0.42); /* focus-adjacent, rules */
+
+  /* ---- colour: semantic ---------------------------------- */
+  --bg: var(--ink-900);
+  --surface: var(--ink-800);
+  --surface-sunken: var(--ink-700);
+  --text: var(--bone-100);
+  --text-secondary: var(--bone-300);
+  --text-muted: var(--bone-500);
+  --text-disabled: var(--bone-700);
+  --accent: var(--oxide-500);
+  --accent-hover: var(--oxide-300);
+  --accent-pressed: var(--oxide-700);
+  --on-accent: #0a0a0a;              /* 4.6:1 on oxide; bone is only 3.4:1 */
+  --border: var(--line-1);
+  --border-strong: var(--line-3);
+
+  /* ---- type ---------------------------------------------- */
+  --font-display: "Anton", "Arial Narrow", Impact, sans-serif;
+  --font-ui: "Inter", system-ui, -apple-system, sans-serif;
+  --font-data: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  --weight-light: 300;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  --fs-96: 96px;
+  --fs-64: 64px;
+  --fs-46: 46px;
+  --fs-34: 34px;
+  --fs-27: 27px;
+  --fs-20: 20px;
+  --fs-16: 16px;
+  --fs-14: 14px;
+  --fs-13: 13px;
+  --fs-12: 12px;
+  --fs-11: 11px;
+
+  --lh-tight: 0.92;
+  --lh-snug: 1.15;
+  --lh-base: 1.5;
+  --lh-loose: 1.65;
+
+  --track-display: -0.02em;
+  --track-caps: 0.14em;
+
+  /* ---- space (8px module, with 4px half-step) ------------- */
+  --s-0: 0;
+  --s-05: 2px;
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 44px;
+  --s-8: 64px;
+  --s-9: 88px;
+  --s-10: 128px;
+
+  /* ---- layout -------------------------------------------- */
+  --w-max: 1440px;
+  --w-prose: 68ch;
+  --gutter: 44px;
+  --gutter-sm: 28px;
+  --gutter-xs: 18px;
+  --grid-cols: 12;
+
+  /* ---- border, radius, elevation ------------------------- */
+  --bw: 1px;
+  --radius: 0;            /* the system has no rounded corners */
+  --shadow: none;         /* depth comes from rules, not light */
+
+  /* ---- focus --------------------------------------------- */
+  --focus-width: 2px;
+  --focus-offset: 2px;
+  --focus-colour: var(--accent);
+
+  /* ---- targets ------------------------------------------- */
+  --tap: 44px;            /* minimum for anything pressed */
+  --tap-dense: 40px;      /* only for mono controls in dense tables */
+  --tap-min: 32px;        /* never pressable, only inline links */
+
+  /* ---- motion -------------------------------------------- */
+  --dur-fast: 120ms;
+  --dur-base: 160ms;
+  --dur-slow: 220ms;
+  --ease-out: cubic-bezier(0.2, 0.6, 0.29, 1);
+  --ease-in: cubic-bezier(0.55, 0, 0.85, 0.4);
+
+  /* ---- z-index ------------------------------------------- */
+  --z-base: 1;
+  --z-sticky: 20;
+  --z-overlay: 40;
+  --z-toast: 60;
+  --z-grain: 80;
+}
+
+@media (max-width: 1000px) {
+  :root { --gutter: var(--gutter-sm); }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --gutter: var(--gutter-xs);
+    --fs-96: 56px;
+    --fs-64: 44px;
+    --fs-46: 34px;
+    --fs-34: 27px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 1ms;
+    --dur-base: 1ms;
+    --dur-slow: 1ms;
+  }
+}
