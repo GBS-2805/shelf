@@ -1,0 +1,517 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mossassco — Field System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@300;400;500;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#070709; --ink2:#0b0b0e; --ink3:#101014;
+  --bone:#e9e3d4; --bone2:#b8b2a2; --bone3:#6f6b60;
+  --orange:#cf5222; --orange2:#e9764a; --mint:#a9e2bd;
+  --line:rgba(233,227,212,.13); --hair:rgba(233,227,212,.3);
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+  --disp:"Anton",Impact,sans-serif;
+  --body:"Inter",system-ui,sans-serif;
+  --pad:44px;
+}
+*{box-sizing:border-box}
+html{background:var(--ink);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ink);color:var(--bone);font-family:var(--body);
+  -webkit-font-smoothing:antialiased;font-size:14px;line-height:1.55;overflow-x:hidden}
+::selection{background:var(--orange);color:#0a0a0a}
+a{color:inherit}
+
+/* ---------- paper grain + registration ---------- */
+.grain{position:fixed;inset:0;z-index:80;pointer-events:none;opacity:.5;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='180' height='180' filter='url(%23n)' opacity='.5'/></svg>")}
+.reg{position:fixed;z-index:70;pointer-events:none;width:15px;height:15px;opacity:.75}
+.reg:before,.reg:after{content:"";position:absolute;background:var(--hair)}
+.reg:before{left:7px;top:0;width:1px;height:15px}
+.reg:after{top:7px;left:0;height:1px;width:15px}
+.reg.tl{top:16px;left:16px}.reg.tr{top:16px;right:16px}.reg.bl{bottom:16px;left:16px}.reg.br{bottom:16px;right:16px}
+@media(max-width:760px){.reg{display:none}}
+
+/* ---------- micro type ---------- */
+.k{font-family:var(--mono);font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--bone3);font-variant-numeric:tabular-nums}
+.k b{color:var(--bone);font-weight:400}
+.acc{color:var(--orange)}
+
+/* ---------- cover ---------- */
+.cover{position:relative;min-height:100svh;max-height:980px;display:grid;grid-template-rows:auto 1fr auto auto;gap:0;padding:var(--pad) var(--pad) 22px;overflow:hidden}
+.cover:before{content:"";position:absolute;right:-18%;top:16%;width:82%;aspect-ratio:1;opacity:.16;z-index:0;
+  background:radial-gradient(circle at 50% 50%,transparent 0 8%,rgba(233,227,212,.55) 8.2% 8.5%,transparent 8.7%),
+    radial-gradient(circle at 50% 50%,transparent 0 16%,rgba(233,227,212,.4) 16.2% 16.5%,transparent 16.7%),
+    radial-gradient(circle at 50% 50%,transparent 0 26%,rgba(233,227,212,.3) 26.2% 26.5%,transparent 26.7%),
+    radial-gradient(circle at 50% 50%,transparent 0 38%,rgba(233,227,212,.22) 38.2% 38.5%,transparent 38.7%),
+    radial-gradient(circle at 50% 50%,transparent 0 52%,rgba(233,227,212,.16) 52.2% 52.5%,transparent 52.7%);
+  border-radius:48% 52% 51% 49%/50% 47% 53% 50%}
+.cover-top{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;position:relative;z-index:3}
+.cover-mid{position:relative;z-index:3;display:flex;align-items:flex-start;padding-top:22px}
+.stats{display:flex;gap:22px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:9px;width:100%}
+.stats .k{font-size:8.5px;letter-spacing:.16em}
+.stack{display:flex;flex-direction:column;gap:2px}
+.cover-hero{position:relative;z-index:2;margin:0;align-self:end}
+.cover-word{position:relative;z-index:3;display:block;margin:0 0 -.1em;font-family:var(--disp);font-weight:400;line-height:.76;
+  font-size:clamp(64px,25.5vw,382px);letter-spacing:-.03em;text-transform:uppercase;color:transparent;
+  background-image:radial-gradient(circle at 50% 50%,rgba(7,7,9,.9) .85px,transparent 1.05px),linear-gradient(180deg,#f4eee2,#d9d2c0);
+  background-size:3px 3px,100% 100%;-webkit-background-clip:text;background-clip:text;
+  padding-bottom:clamp(24px,6vw,88px)}
+.cover-word span{display:block}
+.cover-ridge{position:absolute;left:calc(var(--pad) * -1);right:calc(var(--pad) * -1);bottom:calc(var(--pad) * -0.55);z-index:2;width:calc(100% + var(--pad) * 2);height:clamp(120px,32vw,250px);display:block;pointer-events:none;overflow:visible}
+.cover-ridge path{vector-effect:non-scaling-stroke}
+.cover-foot{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap}
+.legend{display:flex;flex-direction:column;gap:7px;min-width:260px}
+.legend .row{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--bone2)}
+.legend .row i{display:block;height:1px;background:var(--hair);flex:1}
+.scale{display:flex;flex-direction:column;gap:6px;width:300px;max-width:44vw}
+.scale .bar{display:flex;justify-content:space-between;border-top:1px solid var(--hair);padding-top:5px}
+.scale .bar span{position:relative;font-family:var(--mono);font-size:8px;letter-spacing:.1em;color:var(--bone3)}
+.scale .bar span:before{content:"";position:absolute;left:0;top:-5px;width:1px;height:5px;background:var(--hair)}
+
+/* ---------- section chrome ---------- */
+.wrap{padding:0 var(--pad) 0;max-width:1560px;margin:0 auto}
+.sec{padding:64px 0 10px;border-top:1px solid var(--line)}
+.sec:first-of-type{border-top:0}
+.sech{display:flex;align-items:center;gap:14px;margin-bottom:34px}
+.sech .num{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--orange);padding-top:2px}
+.sech h2{margin:0;font-family:var(--mono);font-size:11px;font-weight:400;letter-spacing:.3em;text-transform:uppercase;color:var(--bone)}
+.sech i{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.sech .ref{font-family:var(--mono);font-size:8px;letter-spacing:.16em;color:var(--bone3);white-space:nowrap}
+.lead{max-width:640px;color:var(--bone2);font-size:13px;line-height:1.7;margin:-14px 0 34px}
+.lead em{color:var(--bone);font-style:normal}
+
+/* ---------- grids ---------- */
+.grid{display:grid;gap:26px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cell{position:relative;border:1px solid var(--line);background:var(--ink2);padding:18px}
+.cap{display:flex;align-items:center;gap:8px;margin-top:14px;font-family:var(--mono);font-size:8.5px;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:var(--bone3)}
+.cap:before{content:"";width:9px;height:9px;flex-shrink:0;
+  background:linear-gradient(var(--hair),var(--hair)) center/1px 9px no-repeat,linear-gradient(var(--hair),var(--hair)) center/9px 1px no-repeat}
+.cap b{color:var(--bone2);font-weight:400}
+.fig{display:block;width:100%;height:auto}
+
+/* ---------- colour ---------- */
+.sw{border:1px solid var(--line)}
+.sw .chip{height:96px}
+.sw .meta{padding:9px 10px;display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--bone3)}
+.sw .meta b{color:var(--bone2);font-weight:400}
+
+/* ---------- type specimens ---------- */
+.type-row{display:grid;grid-template-columns:118px 1fr;gap:20px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line)}
+.type-row .lbl{font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--bone3);line-height:1.7}
+.disp{font-family:var(--disp);text-transform:uppercase;line-height:.86;letter-spacing:-.01em;color:var(--bone)}
+.hl{color:transparent;background-image:radial-gradient(circle at 50% 50%,rgba(7,7,9,.88) .8px,transparent 1px),linear-gradient(180deg,#f2ece0,#ded7c7);background-size:2.8px 2.8px,100% 100%;-webkit-background-clip:text;background-clip:text}
+.mono{font-family:var(--mono);letter-spacing:.16em;text-transform:uppercase;font-size:11px}
+.serif{font-family:Georgia,serif;font-style:italic;color:var(--bone2)}
+
+/* ---------- buttons ---------- */
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;padding:12px 16px;min-height:40px;
+  border:1px solid transparent;background:none;color:var(--bone);cursor:pointer;display:inline-flex;align-items:center;gap:9px;
+  transition:background .16s,color .16s,border-color .16s,transform .1s}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--orange);color:#0a0a0a;font-weight:500}
+.btn.pri:hover{background:var(--orange2)}
+.btn.sec{border-color:var(--hair);color:var(--bone)}
+.btn.sec:hover{background:rgba(233,227,212,.07)}
+.btn.gho{color:var(--bone2)}
+.btn.gho:hover{color:var(--bone)}
+.btn .dot{width:5px;height:5px;background:currentColor;border-radius:50%}
+.btn[disabled]{opacity:.35;cursor:not-allowed}
+
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:0}
+.tabs button{background:none;border:0;font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--bone3);
+  padding:0 0 9px;cursor:pointer;position:relative}
+.tabs button[aria-selected="true"]{color:var(--bone)}
+.tabs button[aria-selected="true"]:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--orange)}
+.tabs button:hover{color:var(--bone2)}
+
+/* ---------- fields ---------- */
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-family:var(--mono);font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--bone3)}
+.field input{background:var(--ink3);border:1px solid var(--line);color:var(--bone);font-family:var(--mono);font-size:11px;letter-spacing:.06em;
+  padding:11px 12px;min-height:40px;outline:none;transition:border-color .16s}
+.field input:focus{border-color:var(--hair)}
+.field input::placeholder{color:#4d4a44}
+.hint{font-family:var(--mono);font-size:8px;letter-spacing:.1em;color:#4d4a44;text-transform:uppercase}
+
+/* ---------- sample card ---------- */
+.card{border:1px solid var(--line);background:var(--ink2)}
+.card .frame{position:relative;aspect-ratio:3/1;overflow:hidden;background:#0c0c0f;border-bottom:1px solid var(--line)}
+.card .frame .nm{position:absolute;left:18px;bottom:14px;font-family:var(--disp);font-size:42px;letter-spacing:-.01em;color:var(--bone);text-transform:uppercase;line-height:1}
+.card .frame .tag{position:absolute;left:18px;top:14px}
+.card .frame .opts{position:absolute;right:0;top:0;bottom:0;width:27%;border-left:1px solid var(--line);display:flex;flex-direction:column}
+.card .frame .opts span{flex:1;display:flex;align-items:center;justify-content:flex-end;padding-right:12px;
+  font-family:var(--mono);font-size:7.5px;letter-spacing:.12em;color:#57544c;text-transform:uppercase}
+.card .frame .opts span.on{color:var(--bone)}
+.card .frame .opts span.on:after{content:"";width:5px;height:1px;background:currentColor;margin-left:6px}
+.card .foot{padding:12px 14px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.card .foot b{font-weight:500;font-size:12px;color:#dcd6c8}
+.card .foot span{font-family:var(--mono);font-size:8px;letter-spacing:.14em;color:var(--bone3);text-transform:uppercase}
+
+/* ---------- table ---------- */
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;table-layout:fixed}
+table th:nth-child(1),table td:nth-child(1){width:40%}
+table th:nth-child(2),table td:nth-child(2){width:32%;white-space:nowrap}
+table th:nth-child(3),table td:nth-child(3){width:28%}
+th{text-align:left;font-weight:400;font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--bone3);padding:0 0 9px;border-bottom:1px solid var(--hair)}
+td{padding:10px 0;border-bottom:1px solid var(--line);color:var(--bone2)}
+td.n{color:var(--bone);font-variant-numeric:tabular-nums}
+
+/* ---------- notes ---------- */
+.note{border-left:2px solid var(--orange);padding-left:13px;color:#c9c0ad;font-size:12px;line-height:1.65;margin:0}
+.note b{color:var(--bone);font-weight:500}
+
+/* ---------- asset cells: tighter, framed like plates ---------- */
+.plate{position:relative;border:1px solid var(--line);background:#0a0a0d;padding:22px 22px 16px}
+.plate:before,.plate:after{content:"";position:absolute;width:9px;height:9px;border:1px solid var(--hair)}
+.plate:before{left:-1px;top:-1px;border-right:0;border-bottom:0}
+.plate:after{right:-1px;bottom:-1px;border-left:0;border-top:0}
+.plate svg{display:block;width:100%;height:auto;max-height:300px;margin:0 auto}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--line);margin-top:70px;padding:26px var(--pad) 34px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+
+@media(max-width:1000px){:root{--pad:28px}.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+  :root{--pad:18px}
+  .g2,.g3{grid-template-columns:1fr}
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .sw .chip{height:70px}
+  .cover{min-height:0;max-height:none;padding:24px var(--pad) 18px;gap:0}
+  .cover:before{right:-30%;top:6%;width:125%}
+  .cover{grid-template-rows:auto 1fr auto auto;min-height:88svh}
+  .cover-mid{padding-top:14px}
+  .cover-word{font-size:clamp(54px,35vw,116px);padding-bottom:clamp(34px,11vw,54px)}
+  .cover-word span{letter-spacing:-.035em}
+  .cover-ridge{height:clamp(96px,34vw,140px);bottom:calc(var(--pad) * -0.4)}
+  .stats{gap:14px}
+  .legend{min-width:0;width:100%}
+  .scale{width:100%;max-width:none}
+  .type-row{grid-template-columns:1fr;gap:6px}
+  .sech .ref{display:none}
+  .plate{padding:14px 14px 10px}
+  .tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+</style></head><body>
+<div class="grain"></div>
+<i class="reg tl"></i><i class="reg tr"></i><i class="reg bl"></i><i class="reg br"></i>
+
+<!-- ============ COVER ============ -->
+<header class="cover">
+  <div class="cover-top">
+    <div class="stack">
+      <span class="k"><b>MOSSASSCO SYSTEM</b></span>
+      <span class="k">FIELD MANUAL — UI / UX ASSETS [V1.0]</span>
+    </div>
+    <div class="stack" style="text-align:right">
+      <span class="k"><b>SECTION 00</b></span>
+      <span class="k">INK • BONE • OXIDE</span>
+    </div>
+  </div>
+
+  <div class="cover-mid">
+    <div class="stats">
+      <span class="k"><b>33</b> ASSETS</span>
+      <span class="k"><b>07</b> SECTIONS</span>
+      <span class="k"><b>08</b> PX MODULE</span>
+    </div>
+  </div>
+
+  <div class="cover-hero">
+  <svg class="cover-ridge" viewBox="0 0 1600 420" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse">
+        <circle cx="1.6" cy="1.6" r=".9" fill="#e9e3d4" opacity=".55"/>
+      </pattern>
+      <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#e9e3d4" stop-opacity=".32"/>
+        <stop offset="1" stop-color="#e9e3d4" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <path d="M0 420 L0 300 90 268 150 292 214 214 262 246 330 178 388 222 442 186 512 250 566 206 620 236 690 150 742 196 800 168 862 214 918 182 980 232 1040 190 1104 214 1160 176 1224 222 1286 190 1348 238 1412 202 1478 236 1540 196 1600 224 1600 420Z" fill="url(#fade)"/>
+    <path d="M0 420 L0 318 84 292 152 306 220 240 268 264 336 206 392 240 448 212 516 264 570 230 626 252 694 184 746 218 804 196 866 232 922 208 984 244 1042 212 1106 230 1162 202 1226 236 1288 212 1350 246 1414 220 1480 244 1542 214 1600 236 1600 420Z" fill="url(#dots)" opacity=".32"/>
+    <path d="M0 318 84 292 152 306 220 240 268 264 336 206 392 240 448 212 516 264 570 230 626 252 694 184 746 218 804 196 866 232 922 208 984 244 1042 212 1106 230 1162 202 1226 236 1288 212 1350 246 1414 220 1480 244 1542 214 1600 236"
+      fill="none" stroke="#cf5222" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+
+  <h1 class="cover-word"><span>Moss</span><span>assco</span></h1>
+  </div>
+
+  <div class="cover-foot">
+    <div class="legend">
+      <div class="row"><span>01. INK <b style="color:#e9e3d4">#070709</b></span><i></i><span>BASE</span></div>
+      <div class="row"><span>02. BONE <b style="color:#e9e3d4">#E9E3D4</b></span><i></i><span>TYPE / LINE</span></div>
+      <div class="row"><span>03. OXIDE <b style="color:#cf5222">#CF5222</b></span><i></i><span>ACCENT ONLY</span></div>
+    </div>
+    <div class="scale">
+      <div class="k" style="margin-bottom:2px">SCALE — MODULE 8PX</div>
+      <div class="bar"><span>0</span><span>8</span><span>16</span><span>24</span><span>32</span><span>48</span><span>64</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ============ 01 FOUNDATIONS ============ -->
+<section class="sec">
+  <div class="sech"><span class="num">01</span><h2>Foundations</h2><i></i><span class="ref">REF: FIG 01A</span></div>
+  <p class="lead">Two materials and one signal. <em>Ink</em> is the ground, <em>bone</em> carries type and every hairline, and <em>oxide</em> is reserved for the single most important thing in view — a crest line, a live value, an active tab. Never a third colour.</p>
+
+  <div class="grid g4" style="margin-bottom:34px">
+    <div class="sw"><div class="chip" style="background:#070709"></div><div class="meta"><b>INK</b><span>#070709</span></div></div>
+    <div class="sw"><div class="chip" style="background:#0b0b0e"></div><div class="meta"><b>INK 02</b><span>#0B0B0E</span></div></div>
+    <div class="sw"><div class="chip" style="background:#e9e3d4"></div><div class="meta"><b>BONE</b><span>#E9E3D4</span></div></div>
+    <div class="sw"><div class="chip" style="background:#cf5222"></div><div class="meta"><b>OXIDE</b><span>#CF5222</span></div></div>
+  </div>
+
+  <div class="type-row">
+    <div class="lbl">Display<br>Anton / 400<br>track −1%</div>
+    <div class="disp hl" style="font-size:clamp(46px,7.6vw,104px)">Contour</div>
+  </div>
+  <div class="type-row">
+    <div class="lbl">Heading<br>Anton / 400</div>
+    <div class="disp" style="font-size:34px">Ridgeline study</div>
+  </div>
+  <div class="type-row">
+    <div class="lbl">Micro<br>JetBrains Mono<br>9px / track 22%</div>
+    <div class="mono" style="color:var(--bone2)">01 • APPALACHIA — DITHERED RIDGELINES [950 M]</div>
+  </div>
+  <div class="type-row">
+    <div class="lbl">Body<br>Inter / 300–500<br>14 / 1.55</div>
+    <div style="color:var(--bone2);max-width:560px">Everything measured, nothing decorative. If a line does not carry a value, a rule or a frame, it does not belong on the sheet.</div>
+  </div>
+</section>
+
+<!-- ============ 02 PLATES ============ -->
+<section class="sec">
+  <div class="sech"><span class="num">02</span><h2>Plates — asset kit</h2><i></i><span class="ref">FIG 02A–02F</span></div>
+  <p class="lead">Line work only: 1px bone strokes, <em>no fills except halftone</em>, oxide for the one line that means something. Every plate sits in a corner-marked frame and carries a coordinate caption.</p>
+
+  <div class="grid g3">
+    <figure class="plate" style="margin:0">
+      <svg viewBox="0 0 200 200" aria-label="Compass rose">
+        <circle cx="100" cy="100" r="74" fill="none" stroke="#e9e3d4" stroke-opacity=".45"/>
+        <circle cx="100" cy="100" r="66" fill="none" stroke="#e9e3d4" stroke-opacity=".2"/>
+        <g stroke="#e9e3d4" stroke-opacity=".55">
+          <path d="M100 18V32M100 168V182M18 100H32M168 100H182"/>
+        </g>
+        <g stroke="#e9e3d4" stroke-opacity=".3">
+          <path d="M100 26 104 34H96zM100 174 104 166H96zM26 100 34 96V104zM174 100 166 96V104z"/>
+        </g>
+        <g stroke="#e9e3d4" stroke-opacity=".28">
+          <path d="M100 34 108 44M100 34 92 44M100 166 108 156M100 166 92 156M34 100 44 92M34 100 44 108M166 100 156 92M166 100 156 108"/>
+        </g>
+        <path d="M100 100 100 40" stroke="#e9e3d4" stroke-opacity=".5"/>
+        <path d="M100 100 152 128" stroke="#e9e3d4" stroke-opacity=".5"/>
+        <path d="M100 100 100 46 112 100Z" fill="#cf5222" opacity=".92"/>
+        <path d="M100 100 88 100 100 152Z" fill="#e9e3d4" opacity=".28"/>
+        <circle cx="100" cy="100" r="3.4" fill="#070709" stroke="#e9e3d4" stroke-width="1.2"/>
+        <text x="100" y="12" text-anchor="middle" fill="#b8b2a2" font-family="JetBrains Mono" font-size="7" letter-spacing="1.4">N</text>
+        <text x="192" y="103" text-anchor="middle" fill="#b8b2a2" font-family="JetBrains Mono" font-size="7">E</text>
+        <text x="100" y="196" text-anchor="middle" fill="#b8b2a2" font-family="JetBrains Mono" font-size="7">S</text>
+        <text x="8" y="103" text-anchor="middle" fill="#b8b2a2" font-family="JetBrains Mono" font-size="7">W</text>
+      </svg>
+      <figcaption class="cap"><b>Compass rose</b> — bearing / heading</figcaption>
+    </figure>
+
+    <figure class="plate" style="margin:0">
+      <svg viewBox="0 0 200 200" aria-label="Contour map">
+        <rect x="10" y="10" width="180" height="180" fill="none" stroke="#e9e3d4" stroke-opacity=".28"/>
+        <g fill="none" stroke="#e9e3d4" stroke-opacity=".42" stroke-width="1">
+          <path d="M40 168c-14-30-10-60 8-78s46-22 62-6 20 42 6 62-42 34-76 22Z"/>
+          <path d="M58 158c-10-22-6-44 8-56s34-14 46-2 14 30 4 44-32 24-58 14Z"/>
+          <path d="M76 148c-7-14-4-30 6-38s22-8 30 0 8 20 2 30-22 16-38 8Z"/>
+          <path d="M92 138c-4-8-2-18 4-22s14-4 18 2 4 12 0 18-14 10-22 2Z"/>
+        </g>
+        <path d="M24 176c18-12 26-26 22-42s-2-30 12-38 30-2 40-12 14-26 30-30" fill="none" stroke="#cf5222" stroke-width="1.6" stroke-dasharray="1 3" stroke-linecap="round"/>
+        <g font-family="JetBrains Mono" font-size="6.5" fill="#6f6b60">
+          <text x="150" y="44">1200</text><text x="150" y="66">1000</text><text x="150" y="88">800</text>
+        </g>
+      </svg>
+      <figcaption class="cap"><b>Contour tile</b> — interval 200 m</figcaption>
+    </figure>
+
+    <figure class="plate" style="margin:0">
+      <svg viewBox="0 0 200 200" aria-label="Ridge profile">
+        <path d="M8 152H192" stroke="#e9e3d4" stroke-opacity=".25"/>
+        <path d="M8 152 26 120 40 134 56 96 70 118 84 74 96 104 108 62 122 96 134 78 150 112 168 92 192 130" fill="none" stroke="#e9e3d4" stroke-opacity=".75" stroke-width="1.2"/>
+        <path d="M108 62V152" stroke="#e9e3d4" stroke-opacity=".22" stroke-dasharray="2 3"/>
+        <circle cx="108" cy="62" r="2.6" fill="#cf5222"/>
+        <path d="M108 62 132 62" stroke="#cf5222" stroke-opacity=".6"/>
+        <g font-family="JetBrains Mono" font-size="6" fill="#6f6b60">
+          <text x="136" y="60">2450 M</text><text x="136" y="70">8038 FT</text>
+          <text x="10" y="166">0</text><text x="176" y="166">10 KM</text>
+        </g>
+        <g stroke="#e9e3d4" stroke-opacity=".35"><path d="M8 152V156M192 152V156M100 152V156"/></g>
+      </svg>
+      <figcaption class="cap"><b>Ridge profile</b> — summit datum</figcaption>
+    </figure>
+
+    <figure class="plate" style="margin:0">
+      <svg viewBox="0 0 200 200" aria-label="Waypoint">
+        <circle cx="100" cy="92" r="46" fill="none" stroke="#e9e3d4" stroke-opacity=".25"/>
+        <g stroke="#e9e3d4" stroke-opacity=".4"><path d="M20 92H54M146 92H180M100 12V46M100 138V172"/></g>
+        <g stroke="#e9e3d4" stroke-opacity=".5"><path d="M20 92l6-3v6zM180 92l-6-3v6zM100 12l-3 6h6zM100 172l-3-6h6z"/></g>
+        <path d="M100 58c-12 0-22 10-22 22 0 16 22 40 22 40s22-24 22-40c0-12-10-22-22-22Z" fill="none" stroke="#e9e3d4" stroke-width="1.3"/>
+        <circle cx="100" cy="80" r="6.5" fill="#e9e3d4"/>
+        <g font-family="JetBrains Mono" font-size="6.5" fill="#6f6b60">
+          <text x="118" y="150">N 34°</text><text x="118" y="160">W 118°</text>
+        </g>
+      </svg>
+      <figcaption class="cap"><b>Waypoint</b> — coordinate lock</figcaption>
+    </figure>
+
+    <figure class="plate" style="margin:0">
+      <svg viewBox="0 0 200 200" aria-label="Scale bar">
+        <g stroke="#e9e3d4" stroke-opacity=".55">
+          <rect x="16" y="84" width="42" height="12" fill="#e9e3d4" fill-opacity=".85" stroke="none"/>
+          <rect x="100" y="84" width="42" height="12" fill="#e9e3d4" fill-opacity=".85" stroke="none"/>
+          <rect x="16" y="84" width="168" height="12" fill="none"/>
+        </g>
+        <g stroke="#e9e3d4" stroke-opacity=".3">
+          <path d="M58 84v12M100 84v12M142 84v12M184 84v12"/>
+        </g>
+        <g font-family="JetBrains Mono" font-size="6.5" fill="#6f6b60">
+          <text x="14" y="112">0</text><text x="94" y="112">50</text><text x="176" y="112">100 M</text>
+        </g>
+        <text x="16" y="70" font-family="JetBrains Mono" font-size="6.5" fill="#cf5222" letter-spacing="1">1:25 000</text>
+      </svg>
+      <figcaption class="cap"><b>Scale bar</b> — print ratio</figcaption>
+    </figure>
+
+    <figure class="plate" style="margin:0">
+      <svg viewBox="0 0 200 200" aria-label="Knot steps">
+        <g fill="none" stroke="#e9e3d4" stroke-opacity=".7" stroke-width="1.2">
+          <rect x="10" y="62" width="48" height="76"/>
+          <rect x="76" y="62" width="48" height="76"/>
+          <rect x="142" y="62" width="48" height="76"/>
+        </g>
+        <g fill="none" stroke="#e9e3d4" stroke-width="1.3">
+          <path d="M34 88c10 0 10 24 0 24s-10-24 0-24Z"/>
+          <path d="M100 86c12 2 6 28-4 26s-8-20 4-26Z"/>
+          <path d="M166 88c12-4 16 10 4 14M166 112c-12 4-16-10-4-14"/>
+        </g>
+        <path d="M34 112 34 130M100 112 100 130M166 112 166 130" stroke="#e9e3d4" stroke-opacity=".45"/>
+        <path d="M100 96c8 4 8 16 0 20" stroke="#cf5222" stroke-width="1.2" fill="none"/>
+        <g font-family="JetBrains Mono" font-size="6" fill="#6f6b60">
+          <text x="10" y="152">1</text><text x="76" y="152">2</text><text x="142" y="152">3</text>
+        </g>
+      </svg>
+      <figcaption class="cap"><b>Sequence</b> — three-step knot</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ 03 COMPONENTS ============ -->
+<section class="sec">
+  <div class="sech"><span class="num">03</span><h2>Components</h2><i></i><span class="ref">FIG 03A–03F</span></div>
+
+  <div class="grid g2">
+    <div class="cell">
+      <div class="k" style="margin-bottom:14px"><b>Buttons</b> — 40px min, no radius</div>
+      <div class="btns">
+        <button class="btn pri">Open record</button>
+        <button class="btn sec">Secondary</button>
+        <button class="btn gho"><span class="dot"></span>Choose weight</button>
+        <button class="btn sec" disabled>Disabled</button>
+      </div>
+      <div class="cap" style="margin-top:18px"><b>Rule</b> — one primary per view; oxide never appears twice</div>
+    </div>
+
+    <div class="cell">
+      <div class="k" style="margin-bottom:14px"><b>Tabs</b> — underline is the only oxide</div>
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true">All</button>
+        <button role="tab" aria-selected="false">Type</button>
+        <button role="tab" aria-selected="false">Icons</button>
+        <button role="tab" aria-selected="false">3D</button>
+        <button role="tab" aria-selected="false">Sites</button>
+      </div>
+      <div class="cap" style="margin-top:18px"><b>Note</b> — scrolls sideways on phones with a faded edge</div>
+    </div>
+
+    <div class="cell">
+      <div class="k" style="margin-bottom:14px"><b>Field</b> — mono input, hairline focus</div>
+      <div class="field" style="max-width:380px">
+        <label for="q">Search the index</label>
+        <input id="q" placeholder="e.g. condensed grotesque">
+        <span class="hint">32 assets indexed · updated 28.11</span>
+      </div>
+      <div class="cap" style="margin-top:18px"><b>Icons</b> — outline only, 1.2px, 24px box</div>
+    </div>
+
+    <div class="cell">
+      <div class="k" style="margin-bottom:14px"><b>Spec table</b> — values, not prose</div>
+      <table>
+        <tr><th>Token</th><th>Value</th><th>Use</th></tr>
+        <tr><td>stroke</td><td class="n">1px</td><td>rules, plates</td></tr>
+        <tr><td>stroke-hair</td><td class="n">.3 alpha</td><td>marks</td></tr>
+        <tr><td>track</td><td class="n">.22em</td><td>micro caps</td></tr>
+        <tr><td>radius</td><td class="n">0</td><td>everything</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:26px">
+    <div class="card">
+      <div class="frame">
+        <span class="tag k">TYPE • FONTSHARE</span>
+        <span class="nm">Satoshi</span>
+        <div class="opts">
+          <span>300</span><span>400</span><span>500</span><span class="on">700</span><span>900</span>
+        </div>
+      </div>
+      <div class="foot"><b>Satoshi</b><span>Type</span></div>
+    </div>
+    <div class="cell" style="display:flex;flex-direction:column;justify-content:space-between;gap:18px">
+      <div class="k"><b>Record card</b> — 3:1 frame, option column at 27%</div>
+      <p class="note"><b>The column is one unbroken stack.</b> Any tap inside it changes the option; any tap elsewhere opens the record. No gaps, ever — a gap is where a thumb falls through and opens the wrong thing.</p>
+      <div class="cap"><b>Measured</b> — 23px rows at 390px width</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 RULES ============ -->
+<section class="sec">
+  <div class="sech"><span class="num">04</span><h2>Behaviour rules</h2><i></i><span class="ref">FIG 04A</span></div>
+  <div class="grid g3">
+    <div class="cell">
+      <div class="k" style="margin-bottom:10px"><b>01 / Hit</b></div>
+      <p style="margin:0;color:var(--bone2);font-size:12.5px">44px minimum on anything you press. 40px is allowed only for dense mono controls.</p>
+    </div>
+    <div class="cell">
+      <div class="k" style="margin-bottom:10px"><b>02 / Feedback</b></div>
+      <p style="margin:0;color:var(--bone2);font-size:12.5px">Every press moves 1px or flashes a 7% bone wash. Nothing scales beyond 0.97.</p>
+    </div>
+    <div class="cell">
+      <div class="k" style="margin-bottom:10px"><b>03 / Motion</b></div>
+      <p style="margin:0;color:var(--bone2);font-size:12.5px">140–180ms, ease-out. Fades and 5px blurs only — this sheet is print, so nothing slides.</p>
+    </div>
+    <div class="cell">
+      <div class="k" style="margin-bottom:10px"><b>04 / Contrast</b></div>
+      <p style="margin:0;color:var(--bone2);font-size:12.5px">Bone on ink is 15:1. Grey micro-labels stay at #6f6b60 or lighter — never below 4.5:1 for anything readable.</p>
+    </div>
+    <div class="cell">
+      <div class="k" style="margin-bottom:10px"><b>05 / Density</b></div>
+      <p style="margin:0;color:var(--bone2);font-size:12.5px">8px module. 26–34px between plates, 14px inside them. One idea per plate.</p>
+    </div>
+    <div class="cell">
+      <div class="k" style="margin-bottom:10px"><b>06 / Silence</b></div>
+      <p style="margin:0;color:var(--bone2);font-size:12.5px">No shadows, no gradients except halftone falloff, no rounded corners. Depth comes from rules, not light.</p>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  <span class="k">MOSSASSCO SYSTEM — <b>V1.0 / 28.11.26</b></span>
+  <span class="k">INK #070709 · BONE #E9E3D4 · OXIDE #CF5222</span>
+  <span class="k">REF: FIG 00A — 04A</span>
+</footer>
+</body></html>
